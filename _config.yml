@@ -103,6 +103,7 @@ theme: butterfly
 ## Docs: https://hexo.io/docs/one-command-deployment
 deploy:
   type: git
-  repository: https://github.com/suwarm/suwarm.github.io.git
-  repo: git@47.108.58.203:/home/git/blog.git
+  # repository: https://github.com/suwarm/suwarm.github.io.git
+  repo: git@8.137.117.217:/home/git/blog.git
   branch: master
+  message:

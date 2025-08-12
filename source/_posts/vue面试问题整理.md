@@ -37,23 +37,24 @@ MVVM优点：
 
 ## vue的双向绑定是如何实现的？
 
-Vue2使⽤的是Object.defineProperty()进⾏数据劫持，结合发布订阅的⽅式实现。
+双向绑定是响应式原理的具体应用场景。使用v-model让元素和数据的变化可以双向同步。
+Vue2使⽤的是Object.defineProperty()进⾏数据劫持（设置数据的setter和getter属性来对数据进行一些操作）。结合发布订阅的⽅式实现。
+`数据劫持`：vue将data对象中的属性进行数据劫持，设置setter和getter，每个属性对应一个dep依赖对象，dep对象会去存储所有依赖这个属性的watcher。
+`发布订阅`：当在模板或组件中使用到这个属性时，会创建一个对应的watcher对象，并将该watcher添加到属性的dep对象的subs数组中，建立依赖关系。当该属性的值发生变化时，dep对象会通知所有订阅它的watcher对象去更新视图。
+`指令系统`：使用v-model双向绑定，本质是:value和@input事件的组合。前面是数据更新引发视图更新。视图更新引发数据更新则是当表单元素的值发生变化时，会触发input事件，在事件处理函数中更新Vue实例中的数据（通过this.$set等方法）。
 
-Vue3使⽤的是Proxy代理，使⽤ref或者reactive将数据转化为响应式数据
+Vue3数据劫持使⽤的是Proxy代理，使⽤ref或者reactive将数据转化为响应式数据
 
-通过数据劫持和发布订阅。数据劫持就是设置数据的setter和getter属性来对数据进行一些操作。Vue2数据劫持用到的是Object.defineProperty，3用到的是Proxy。
-
-Object.defineProperty和Proxy有什么区别？
+## Object.defineProperty和Proxy有什么区别？
 
 Object.defineProperty监听对象属性。而Proxy监听的是整个对象
-
 
 
 ## Vue的响应式原理？
 
 用了数据劫持、观察者模式以及发布订阅模式。（数据劫持在上面）
 
-vue在获取到data之后会将data传入Observer，在里面去进行遍历，为每个data创建一个Dep对象并使用Object.defineProperty数据劫持把数据变成响应式。然后complier编译模板。过程中会创建wacher对象。Dep里面的subs数组可以用来收集watcher，并且有addSub和notify两个收集依赖和发布的方法。如果组件视图刷新，组件对应的Watcher会变成Dep.target，触发getter，getter会调用dep中的depend方法，将Dep.target放到当前的dep.subs数组。如果组件中某个数据发生变化，就会触发setter，会调用dep中的addSub方法，通知dep中的每一个Watcher去触发update方法，Dep.target在加入之后会清空。（update方法会触发vm.render渲染函数，render其实生成的就是vnode，update方法会带着新的vnode去触发patch方法。）这就是vue的数据响应式。
+vue在获取到data之后会将data传入Observer，在里面去进行遍历，为每个data创建一个Dep对象（即依赖收集器）并使用Object.defineProperty数据劫持把数据变成响应式。然后complier编译模板。过程中会创建wacher（订阅者）对象。Dep里面的subs数组可以用来收集watcher，并且有addSub和notify两个收集依赖和发布的方法。如果组件视图初始化/刷新，组件对应的Watcher会变成Dep.target，触发相关属性的getter，getter会调用dep中的depend（里面是addSub方法）方法，将Dep.target放到当前的dep.subs数组。如果组件中某个数据发生变化，就会触发setter，会调用dep中的notify方法，通知dep中的每一个Watcher去触发update方法，Dep.target在加入之后会清空。（更新操作放入队列，update方法会触发vm.render渲染函数，render其实生成的就是vnode，update方法会带着新的vnode去触发patch方法。）这就是vue的数据响应式。
 
 > 参考资料：
 >
